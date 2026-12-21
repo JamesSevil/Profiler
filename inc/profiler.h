@@ -3,6 +3,7 @@
 
 #include <chrono>
 #include <string>
+#include <sys/resource.h>
 
 /**
  * @brief Утилита для измерения характеристик производительности участков кода
@@ -16,6 +17,8 @@ public:
 	 * @param cpu_time_ms процессорное время потока, мс
 	 * @param off_cpu_time_ms время вне процессора, мс
 	 * @param cpu_utilization_percent доля времени выполнения потока на CPU, %
+	 * @param user_cpu_time_ms время выполнения в режиме пользователя, мс
+	 * @param system_cpu_time_ms время выполнения в режиме ядра, мс
 	 */
 	struct Results
 	{
@@ -23,6 +26,8 @@ public:
 		double cpu_time_ms{};
 		double off_cpu_time_ms{};
 		double cpu_utilization_percent{};
+		double user_cpu_time_ms{};
+		double system_cpu_time_ms{};
 	};
 
 	Profiler() = default;
@@ -53,9 +58,11 @@ public:
 private:
 	using Clock = std::chrono::steady_clock;
 
-	Clock::time_point start_wall_time_;
-	timespec start_cpu_time_;
+	Clock::time_point start_wall_time_{};
+	timespec start_cpu_time_{};
 	bool start_cpu_time_valid_{false};
+	rusage start_usage_{};
+	bool start_usage_valid_{false};
 
 	std::string name_;
 	bool scoped_{false};
@@ -69,10 +76,17 @@ private:
 	                        const timespec& end_time, bool start_time_valid,
 	                        bool end_time_valid);
 
-	double CalculateOffCpuTime(const double& wall_time, const double& cpu_time);
+	double CalculateOffCpuTime(double wall_time, double cpu_time);
 
-	double CalculateCpuUtilization(const double& wall_time,
-	                               const double& cpu_time);
+	double CalculateCpuUtilization(double wall_time, double cpu_time);
+
+	bool GetResourceUsage(rusage& usage);
+	double CalculateUserCpuTime(const rusage& start_usage,
+	                            const rusage& end_usage, bool start_usage_valid,
+	                            bool end_usage_valid);
+	double CalculateSystemCpuTime(const rusage& start_usage,
+	                              const rusage& end_usage,
+	                              bool start_usage_valid, bool end_usage_valid);
 };
 
 #endif
