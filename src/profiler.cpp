@@ -11,10 +11,18 @@ Profiler::~Profiler() noexcept
 
 	Results results = Stop();
 
-	std::printf("[Profiler] %s\nWall: %.3f ms\nCPU: %.3f ms\nOff-CPU: %.3f "
-	            "ms\nCPU Utilization: %.2f %\nUser CPU: %.3f ms\nSystem CPU: "
-	            "%.3f ms\nVoluntary Context Switches: %ld\nInvoluntary Context "
-	            "Switches: %ld\n",
+	std::printf("\n================ Профилирование ================\n"
+	            "Участок кода: %s\n"
+	            "------------------------------------------------\n"
+	            "Общее время:                     %12.3f мс\n"
+	            "Процессорное время:              %12.3f мс\n"
+	            "Время вне CPU:                   %12.3f мс\n"
+	            "Использование CPU:               %12.2f %%\n"
+	            "Время в режиме пользователя:     %12.3f мс\n"
+	            "Время в режиме ядра:             %12.3f мс\n"
+	            "Добровольные переключения:       %12ld\n"
+	            "Принудительные переключения:     %12ld\n"
+	            "================================================\n",
 	            name_.c_str(), results.wall_time_ms, results.cpu_time_ms,
 	            results.off_cpu_time_ms, results.cpu_utilization_percent,
 	            results.user_cpu_time_ms, results.system_cpu_time_ms,
