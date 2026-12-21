@@ -19,6 +19,8 @@ public:
 	 * @param cpu_utilization_percent доля времени выполнения потока на CPU, %
 	 * @param user_cpu_time_ms время выполнения в режиме пользователя, мс
 	 * @param system_cpu_time_ms время выполнения в режиме ядра, мс
+	 * @param voluntary_context_switches добровольные перекл. контекста, шт
+	 * @param involuntary_context_switches принудительные перекл. контекста, шт
 	 */
 	struct Results
 	{
@@ -28,6 +30,8 @@ public:
 		double cpu_utilization_percent{};
 		double user_cpu_time_ms{};
 		double system_cpu_time_ms{};
+		long voluntary_context_switches{};
+		long involuntary_context_switches{};
 	};
 
 	Profiler() = default;
@@ -87,6 +91,14 @@ private:
 	double CalculateSystemCpuTime(const rusage& start_usage,
 	                              const rusage& end_usage,
 	                              bool start_usage_valid, bool end_usage_valid);
+	long CalculateVoluntaryContextSwitches(const rusage& start_usage,
+	                                       const rusage& end_usage,
+	                                       bool start_usage_valid,
+	                                       bool end_usage_valid);
+	long CalculateInvoluntaryContextSwitches(const rusage& start_usage,
+	                                         const rusage& end_usage,
+	                                         bool start_usage_valid,
+	                                         bool end_usage_valid);
 };
 
 #endif

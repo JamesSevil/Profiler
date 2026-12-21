@@ -11,12 +11,15 @@ Profiler::~Profiler() noexcept
 
 	Results results = Stop();
 
-	std::printf(
-	    "[Profiler] %s\nWall: %.3f ms\nCPU: %.3f ms\nOff-CPU: %.3f "
-	    "ms\nCPU Utilization: %.2f %\nUser CPU: %.3f ms\nSystem CPU: %.3f ms\n",
-	    name_.c_str(), results.wall_time_ms, results.cpu_time_ms,
-	    results.off_cpu_time_ms, results.cpu_utilization_percent,
-	    results.user_cpu_time_ms, results.system_cpu_time_ms);
+	std::printf("[Profiler] %s\nWall: %.3f ms\nCPU: %.3f ms\nOff-CPU: %.3f "
+	            "ms\nCPU Utilization: %.2f %\nUser CPU: %.3f ms\nSystem CPU: "
+	            "%.3f ms\nVoluntary Context Switches: %ld\nInvoluntary Context "
+	            "Switches: %ld\n",
+	            name_.c_str(), results.wall_time_ms, results.cpu_time_ms,
+	            results.off_cpu_time_ms, results.cpu_utilization_percent,
+	            results.user_cpu_time_ms, results.system_cpu_time_ms,
+	            results.voluntary_context_switches,
+	            results.involuntary_context_switches);
 }
 
 void Profiler::Start()
@@ -45,10 +48,19 @@ Profiler::Results Profiler::Stop()
 	    start_usage_, end_usage, start_usage_valid_, end_usage_valid);
 	double system_cpu_time_ms = CalculateSystemCpuTime(
 	    start_usage_, end_usage, start_usage_valid_, end_usage_valid);
+	long voluntary_context_switches = CalculateVoluntaryContextSwitches(
+	    start_usage_, end_usage, start_usage_valid_, end_usage_valid);
+	long involuntary_context_switches = CalculateInvoluntaryContextSwitches(
+	    start_usage_, end_usage, start_usage_valid_, end_usage_valid);
 
-	return {wall_time_ms,     cpu_time_ms,
-	        off_cpu_time_ms,  cpu_utilization_percent,
-	        user_cpu_time_ms, system_cpu_time_ms};
+	return {wall_time_ms,
+	        cpu_time_ms,
+	        off_cpu_time_ms,
+	        cpu_utilization_percent,
+	        user_cpu_time_ms,
+	        system_cpu_time_ms,
+	        voluntary_context_switches,
+	        involuntary_context_switches};
 }
 
 Profiler::Clock::time_point Profiler::GetWallTime()
@@ -124,4 +136,28 @@ double Profiler::CalculateSystemCpuTime(const rusage& start_usage,
 		        1000.0);
 	}
 	else return std::numeric_limits<double>::quiet_NaN();
+}
+
+long Profiler::CalculateVoluntaryContextSwitches(const rusage& start_usage,
+                                                 const rusage& end_usage,
+                                                 bool start_usage_valid,
+                                                 bool end_usage_valid)
+{
+	if (start_usage_valid && end_usage_valid)
+	{
+		return end_usage.ru_nvcsw - start_usage.ru_nvcsw;
+	}
+	else return -1;
+}
+
+long Profiler::CalculateInvoluntaryContextSwitches(const rusage& start_usage,
+                                                   const rusage& end_usage,
+                                                   bool start_usage_valid,
+                                                   bool end_usage_valid)
+{
+	if (start_usage_valid && end_usage_valid)
+	{
+		return end_usage.ru_nivcsw - start_usage.ru_nivcsw;
+	}
+	else return -1;
 }
