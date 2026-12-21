@@ -11,10 +11,10 @@ Profiler::~Profiler() noexcept
 
 	Results results = Stop();
 
-	std::printf(
-	    "[Profiler] %s\nWall: %.3f ms\nCPU: %.3f ms\nOff-CPU: %.3f ms\n",
-	    name_.c_str(), results.wall_time_ms, results.cpu_time_ms,
-	    results.off_cpu_time_ms);
+	std::printf("[Profiler] %s\nWall: %.3f ms\nCPU: %.3f ms\nOff-CPU: %.3f "
+	            "ms\nCPU Utilization: %.2f %\n",
+	            name_.c_str(), results.wall_time_ms, results.cpu_time_ms,
+	            results.off_cpu_time_ms, results.cpu_utilization_percent);
 }
 
 void Profiler::Start()
@@ -34,8 +34,11 @@ Profiler::Results Profiler::Stop()
 	    CalculateCpuTime(start_cpu_time_, end_cpu_time, start_cpu_time_valid_,
 		                 end_cpu_time_valid);
 	double off_cpu_time_ms = CalculateOffCpuTime(wall_time_ms, cpu_time_ms);
+	double cpu_utilization_percent =
+	    CalculateCpuUtilization(wall_time_ms, cpu_time_ms);
 
-	return {wall_time_ms, cpu_time_ms, off_cpu_time_ms};
+	return {wall_time_ms, cpu_time_ms, off_cpu_time_ms,
+	        cpu_utilization_percent};
 }
 
 Profiler::Clock::time_point Profiler::GetWallTime()
@@ -71,4 +74,11 @@ double Profiler::CalculateOffCpuTime(const double& wall_time,
                                      const double& cpu_time)
 {
 	return wall_time - cpu_time;
+}
+
+double Profiler::CalculateCpuUtilization(const double& wall_time,
+                                         const double& cpu_time)
+{
+	if (wall_time <= 0.0) return std::numeric_limits<double>::quiet_NaN();
+	else return (cpu_time / wall_time) * 100;
 }

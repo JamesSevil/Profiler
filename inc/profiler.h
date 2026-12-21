@@ -15,12 +15,14 @@ public:
 	 * @param wall_time_ms общее время выполнение, мс
 	 * @param cpu_time_ms процессорное время потока, мс
 	 * @param off_cpu_time_ms время вне процессора, мс
+	 * @param cpu_utilization_percent доля времени выполнения потока на CPU, %
 	 */
 	struct Results
 	{
 		double wall_time_ms{};
 		double cpu_time_ms{};
 		double off_cpu_time_ms{};
+		double cpu_utilization_percent{};
 	};
 
 	Profiler() = default;
@@ -68,6 +70,9 @@ private:
 	                        bool end_time_valid);
 
 	double CalculateOffCpuTime(const double& wall_time, const double& cpu_time);
+
+	double CalculateCpuUtilization(const double& wall_time,
+	                               const double& cpu_time);
 };
 
 #endif
