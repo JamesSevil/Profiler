@@ -12,13 +12,15 @@ class Profiler
 public:
 	/**
 	 * @brief Структура результатов измерений
-	 * @param wall_time_ms общее время выполнение
-	 * @param cpu_time_ms время выполнения процессором (текущий поток)
+	 * @param wall_time_ms общее время выполнение, мс
+	 * @param cpu_time_ms процессорное время потока, мс
+	 * @param off_cpu_time_ms время вне процессора, мс
 	 */
 	struct Results
 	{
 		double wall_time_ms{};
 		double cpu_time_ms{};
+		double off_cpu_time_ms{};
 	};
 
 	Profiler() = default;
@@ -60,10 +62,12 @@ private:
 	double CalculateWallTime(const Clock::time_point& start_time,
 	                         const Clock::time_point& end_time);
 
-	bool GetCPUTime(timespec& time);
-	double CalculateCPUTime(const timespec& start_time,
+	bool GetCpuTime(timespec& time);
+	double CalculateCpuTime(const timespec& start_time,
 	                        const timespec& end_time, bool start_time_valid,
 	                        bool end_time_valid);
+
+	double CalculateOffCpuTime(const double& wall_time, const double& cpu_time);
 };
 
 #endif

@@ -4,6 +4,6 @@
 // Пример использования утилиты
 int main()
 {
-	Profiler profiler2("test");
+	Profiler profiler("test");
 	std::this_thread::sleep_for(std::chrono::milliseconds(100));
 }
