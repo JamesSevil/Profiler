@@ -70,6 +70,7 @@ private:
 
 	std::string name_;
 	bool scoped_{false};
+	bool started_{false};
 
 	Clock::time_point GetWallTime();
 	double CalculateWallTime(const Clock::time_point& start_time,

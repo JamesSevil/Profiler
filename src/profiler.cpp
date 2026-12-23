@@ -7,7 +7,7 @@ Profiler::Profiler(const std::string& name) : name_(name), scoped_(true)
 
 Profiler::~Profiler() noexcept
 {
-	if (!scoped_) return;
+	if (!scoped_ || !started_) return;
 
 	Results results = Stop();
 
@@ -32,6 +32,8 @@ Profiler::~Profiler() noexcept
 
 void Profiler::Start()
 {
+	started_ = true;
+
 	start_wall_time_ = GetWallTime();
 	start_cpu_time_valid_ = GetCpuTime(start_cpu_time_);
 	start_usage_valid_ = GetResourceUsage(start_usage_);
@@ -39,11 +41,18 @@ void Profiler::Start()
 
 Profiler::Results Profiler::Stop()
 {
+	if (!started_)
+	{
+		double nan = std::numeric_limits<double>::quiet_NaN();
+		return {nan, nan, nan, nan, nan, nan, -1, -1};
+	}
+
 	rusage end_usage;
 	bool end_usage_valid = GetResourceUsage(end_usage);
 	timespec end_cpu_time;
 	bool end_cpu_time_valid = GetCpuTime(end_cpu_time);
 	Clock::time_point end_wall_time = GetWallTime();
+	started_ = false;
 
 	double wall_time_ms = CalculateWallTime(start_wall_time_, end_wall_time);
 	double cpu_time_ms =
